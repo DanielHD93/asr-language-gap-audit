@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Audio and archives stay out of the repository (FLEURS audio is downloaded on demand)
+data/
+*.wav
+*.tar.gz
+
+# Probe runs and scratch output
+runs/
+*.tmp
