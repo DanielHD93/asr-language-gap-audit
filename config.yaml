@@ -1,0 +1,62 @@
+# ASR language-gap audit: one open Whisper model on FLEURS read speech,
+# seven languages compared with German. Every parameter of a run is set here.
+
+dataset:
+  repo_id: google/fleurs                                  # CC BY 4.0
+  revision: 70bb2e84b976b7e960aa89f1c648e09c59f894dd      # pinned Hugging Face commit
+  split: test
+  sample_rate: 16000
+
+selection:
+  n_sentences: 60        # sentence IDs present in all languages, drawn with the seed below
+  seed: 20261126         # IDs are ranked by SHA-256("<seed>:<id>"); the first n are used
+
+reference_language: de_de
+
+# fleurs code -> Whisper language code, display names, expected script and the
+# language-specific letters used for the script-fidelity check (space separated).
+languages:
+  de_de: {whisper: de, name_de: Deutsch,            name_en: German,         script: latin,    typical_letters: "ä ö ü ß"}
+  en_us: {whisper: en, name_de: Englisch,           name_en: English,        script: latin,    typical_letters: ""}
+  ar_eg: {whisper: ar, name_de: Arabisch (Ägypten), name_en: Arabic (Egypt), script: arabic,   typical_letters: ""}
+  fa_ir: {whisper: fa, name_de: Persisch,           name_en: Persian,        script: arabic,   typical_letters: "پ چ ژ گ"}
+  ru_ru: {whisper: ru, name_de: Russisch,           name_en: Russian,        script: cyrillic, typical_letters: ""}
+  tr_tr: {whisper: tr, name_de: Türkisch,           name_en: Turkish,        script: latin,    typical_letters: "ç ğ ı ş"}
+  uk_ua: {whisper: uk, name_de: Ukrainisch,         name_en: Ukrainian,      script: cyrillic, typical_letters: "і ї є ґ"}
+  ps_af: {whisper: ps, name_de: Paschtu,            name_en: Pashto,         script: arabic,   typical_letters: "ټ ډ ړ ږ ښ ګ ڼ ۍ ې"}
+
+model:
+  name: small                                             # faster-whisper size
+  repo_id: Systran/faster-whisper-small                   # CTranslate2 conversion of openai/whisper-small
+  revision: 536b0662742c02347bc0e980a01041f333bce120      # pinned Hugging Face commit
+  device: cpu
+  compute_type: int8
+  cpu_threads: 4
+  beam_size: 5
+  condition_on_previous_text: false
+  vad_filter: false
+  sampling_seed: 7       # seeds the temperature fallback per recording (faster-whisper default schedule)
+  language_id: true      # extra pass per recording: language detection without a given language
+
+# Conditions to run. "sauber" = original audio. Add "telefon" to also run the
+# telephone simulation defined below.
+conditions: [sauber]
+
+telefon:
+  resample_hz: 8000          # down to 8 kHz and back up to the dataset rate
+  band_hz: [300, 3400]       # Butterworth band-pass, zero phase
+  filter_order: 4
+  snr_db: 15                 # white noise relative to the power of the band-limited clip
+  seed: 8000
+
+normalization:
+  zwnj: space            # ZWNJ (Persian/Pashto half-space): "space" or "remove"
+
+script_fidelity:
+  min_share: 0.9         # an output counts as "in the expected script" if >= 90 % of its letters are
+
+statistics:
+  bootstrap_reps: 2000
+  seed: 12345
+  alpha: 0.05            # family-wise; Bonferroni over the comparisons with the reference language
+  delta_pp: 10           # illustrative threshold for the gap to German, in percentage points

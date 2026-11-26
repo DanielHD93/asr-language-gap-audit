@@ -1,0 +1,5 @@
+# LF everywhere, so the SHA-256 values recorded in results/acceptance_sheet.md
+# (config.yaml, raw_outputs.jsonl, summary.csv) hold after a checkout on any platform.
+* text=auto eol=lf
+results/** -text
+*.png binary

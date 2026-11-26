@@ -1,0 +1,11 @@
+# Versions used for the published results (Python 3.12, Windows 11, CPU only).
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+numpy==2.0.0
+scipy==1.14.1
+soundfile==0.14.0
+jiwer==4.0.0
+huggingface_hub==0.29.0
+matplotlib==3.10.6
+PyYAML==6.0.2
+pytest==9.2.0
