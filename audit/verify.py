@@ -7,7 +7,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Callable
 
-from . import asr, data, evaluate, report
+from . import asr, data, evaluate, readme, report
+
+README = Path("README.md")
+
+
+def is_main_results(results_dir: Path) -> bool:
+    """Only the published results/ directory feeds README.md (probe runs never do)."""
+    return results_dir.resolve() == Path("results").resolve()
 
 
 class Checker:
@@ -106,5 +113,8 @@ def verify(cfg: dict, results_dir: Path, limit: int | None = None, log: Callable
             if new[col] != old.get(col):
                 diffs.append(f"{new['condition']}/{new['language']}/{col}: {old.get(col)!r} -> {new[col]!r}")
     c.check(not diffs, "summary.csv recomputed from raw outputs", "; ".join(diffs[:5]))
+    if is_main_results(results_dir) and README.exists():
+        bad = readme.check(README, readme.blocks(rows, records, cfg))
+        c.check(not bad, "README.md tables and run time match the raw outputs", ", ".join(bad))
     log(f"verify: {'all checks passed' if c.failures == 0 else f'{c.failures} check(s) failed'}")
     return c.failures == 0

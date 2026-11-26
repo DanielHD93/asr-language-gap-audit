@@ -6,9 +6,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import asr, data, evaluate, report
+from . import asr, chart, data, evaluate, readme, report
 from .config import load_config
-from .verify import verify
+from .verify import README, is_main_results, verify
 
 
 def log(msg: str) -> None:
@@ -28,6 +28,10 @@ def cmd_run(cfg: dict, args: argparse.Namespace) -> int:
     rows, _ = evaluate.evaluate(cfg, records)
     report.write_summary(rows, results / "summary.csv")
     report.write_acceptance_sheet(results / "acceptance_sheet.md", cfg, records, rows, source, results, limit)
+    chart.write_chart(rows, cfg, results)
+    if is_main_results(results) and README.exists():
+        missing = readme.update(README, readme.blocks(rows, records, cfg))
+        log("README.md: generated tables updated" + (f"; markers not found: {', '.join(missing)}" if missing else ""))
     log("")
     log(report.console_table(rows))
     log(f"results written to {results}/")
